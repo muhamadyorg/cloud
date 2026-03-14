@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+{% block title %}Fayllar — CloudVault{% endblock %}
+{% block body %}
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="sidebar-toggle" class="btn btn-ghost btn-icon" title="Panelni yig'ish/ochish"
+      style="color:var(--text3)">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <a href="/files" class="topbar-brand">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+      </div>
+      CloudVault
+    </a>
+  </div>
+  <div style="flex:1;max-width:320px;padding:0 1rem">
+    <div class="search-wrap" style="max-width:100%">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Fayl qidirish...">
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="realtime-badge">
+      <span class="realtime-dot"></span>
+      <span>Jonli</span>
+    </div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-user">
+      <div class="user-avatar">{{ user.username[0].upper() }}</div>
+      <span>{{ user.username }}</span>
+      {% if is_admin %}<span class="badge badge-admin">Admin</span>{% else %}<span class="badge badge-user">Foydalanuvchi</span>{% endif %}
+    </div>
+    {% if is_admin %}
+    <a href="/admin" class="btn btn-ghost btn-sm" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Admin
+    </a>
+    {% endif %}
+    <a href="/logout" class="btn btn-ghost btn-sm" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Chiqish
+    </a>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section-title">Navigatsiya</div>
+  <a href="/files?path=/" class="sidebar-item {% if current_path == '/' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="item-text">Bosh sahifa</span>
+  </a>
+  <a href="/files?path=/" class="sidebar-item">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    <span class="item-text">Barcha fayllar</span>
+  </a>
+  {% if is_admin %}
+  <div class="sidebar-section-title">Boshqaruv</div>
+  <a href="/admin" class="sidebar-item">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span class="item-text">Admin paneli</span>
+  </a>
+  {% endif %}
+  <div class="disk-widget" id="disk-widget">
+    <div class="disk-label">Disk holati</div>
+    <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text2)">
+      <span id="disk-info">{{ disk_used }} / {{ disk_total }}</span>
+      <span id="disk-percent">{{ disk_percent }}%</span>
+    </div>
+    <div class="disk-bar-track">
+      <div class="disk-bar-fill" id="disk-bar" style="width:{{ disk_percent }}%"></div>
+    </div>
+    <div class="disk-stats"><span>Bo'sh: {{ disk_free }}</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/logout" class="sidebar-item" style="color:var(--danger);margin:0">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="item-text">Chiqish</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content" id="main-content">
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="breadcrumb">
+      <a href="/files?path=/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </a>
+      {% set parts = current_path.split('/') %}
+      {% set ns = namespace(acc='') %}
+      {% for part in parts %}
+        {% if part %}
+          {% set ns.acc = ns.acc + '/' + part %}
+          <span class="breadcrumb-sep">/</span>
+          <a href="/files?path={{ ns.acc }}/">{{ part }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="view-toggle">
+      <button data-view="grid" onclick="setView('grid')" title="Panjara ko'rinishi">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button data-view="list" onclick="setView('list')" title="Ro'yxat ko'rinishi">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openModal('create-folder-modal')" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      Yangi papka
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="openModal('create-file-modal')" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+      Yangi fayl
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('upload-modal')" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+      Yuklash
+    </button>
+  </div>
+
+  <!-- Files Grid -->
+  <div id="files-grid" class="files-grid">
+    {% if not files %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <h3>Bu papka bo'sh</h3>
+      <p>Fayl yuklang yoki yangi papka yarating</p>
+    </div>
+    {% endif %}
+    {% for f in files %}
+    {% set mime = f.mime_type %}
+    {% if f.is_folder %}{% set icon_cls = 'icon-folder' %}
+    {% elif mime.startswith('image/') %}{% set icon_cls = 'icon-image' %}
+    {% elif mime.startswith('video/') %}{% set icon_cls = 'icon-video' %}
+    {% elif mime.startswith('audio/') %}{% set icon_cls = 'icon-audio' %}
+    {% elif mime == 'application/pdf' %}{% set icon_cls = 'icon-pdf' %}
+    {% elif mime.startswith('text/') %}{% set icon_cls = 'icon-text' %}
+    {% elif 'zip' in mime or 'tar' in mime or 'rar' in mime or '7z' in mime %}{% set icon_cls = 'icon-archive' %}
+    {% elif 'javascript' in mime or 'json' in mime or 'html' in mime or 'css' in mime or 'python' in mime %}{% set icon_cls = 'icon-code' %}
+    {% else %}{% set icon_cls = 'icon-default' %}{% endif %}
+    <div class="file-card" data-file-name="{{ f.name }}"
+      onclick="handleFileClick({{ f.id }}, {{ f.is_folder|tojson }}, '{{ f.path }}', '{{ f.mime_type }}', '{{ f.name|replace("'","\\'")|replace('"','&quot;') }}')"
+      oncontextmenu="showContextMenu(event, {{ f.id }}, '{{ f.name|replace("'","\\'")|replace('"','&quot;') }}', {{ f.is_folder|tojson }}, {{ f.can_preview|tojson }}, {{ f.is_private|tojson }})">
+      <div class="file-badges">
+        {% if f.is_private %}<span class="file-badge file-badge-private">Yopiq</span>{% endif %}
+        {% if f.share_token and not f.is_private %}<span class="file-badge file-badge-shared">Havola</span>{% endif %}
+      </div>
+      <div class="file-icon-wrap {{ icon_cls }}">
+        {% if f.is_folder %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        {% elif mime.startswith('image/') %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        {% elif mime.startswith('video/') %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        {% elif mime.startswith('audio/') %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        {% elif mime == 'application/pdf' %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        {% elif 'zip' in mime or 'tar' in mime or 'rar' in mime %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        {% elif 'javascript' in mime or 'json' in mime or 'html' in mime or 'css' in mime %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        {% endif %}
+      </div>
+      <div class="file-name" title="{{ f.name }}">{{ f.name }}</div>
+      <div class="file-meta">
+        {% if f.is_folder %}Papka{% else %}{{ f.human_size }}{% endif %}
+        {% if is_admin and f.owner_name %} · {{ f.owner_name }}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Files List -->
+  <div id="files-list" class="files-list" style="display:none">
+    {% if not files %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <h3>Bu papka bo'sh</h3>
+    </div>
+    {% endif %}
+    {% for f in files %}
+    {% set mime = f.mime_type %}
+    {% if f.is_folder %}{% set icon_cls = 'icon-folder' %}{% elif mime.startswith('image/') %}{% set icon_cls = 'icon-image' %}{% elif mime.startswith('video/') %}{% set icon_cls = 'icon-video' %}{% elif mime.startswith('audio/') %}{% set icon_cls = 'icon-audio' %}{% elif mime == 'application/pdf' %}{% set icon_cls = 'icon-pdf' %}{% elif mime.startswith('text/') %}{% set icon_cls = 'icon-text' %}{% elif 'javascript' in mime or 'json' in mime %}{% set icon_cls = 'icon-code' %}{% else %}{% set icon_cls = 'icon-default' %}{% endif %}
+    <div class="file-row" data-file-name="{{ f.name }}"
+      onclick="handleFileClick({{ f.id }}, {{ f.is_folder|tojson }}, '{{ f.path }}', '{{ f.mime_type }}', '{{ f.name|replace("'","\\'")|replace('"','&quot;') }}')"
+      oncontextmenu="showContextMenu(event, {{ f.id }}, '{{ f.name|replace("'","\\'")|replace('"','&quot;') }}', {{ f.is_folder|tojson }}, {{ f.can_preview|tojson }}, {{ f.is_private|tojson }})">
+      <div class="file-row-icon {{ icon_cls }}">
+        {% if f.is_folder %}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        {% else %}<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>{% endif %}
+      </div>
+      <span class="file-row-name" title="{{ f.name }}">{{ f.name }}</span>
+      {% if f.is_private %}<span class="badge badge-inactive" style="font-size:0.65rem">Yopiq</span>{% endif %}
+      {% if f.share_token and not f.is_private %}<span class="badge badge-active" style="font-size:0.65rem">Havola</span>{% endif %}
+      <span class="file-row-meta">{% if not f.is_folder %}{{ f.human_size }}{% endif %}</span>
+      <div class="file-row-actions" onclick="event.stopPropagation()">
+        {% if not f.is_folder %}
+        <a href="/api/file/{{ f.id }}/download" class="btn btn-ghost btn-icon sm" title="Yuklab olish" onclick="event.stopPropagation()">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+        </a>
+        {% endif %}
+        <button class="btn btn-ghost btn-icon sm" title="Havola" onclick="event.stopPropagation();shareFile({{ f.id }})">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <button class="btn btn-danger btn-icon sm" title="O'chirish" onclick="event.stopPropagation();deleteFile({{ f.id }}, '{{ f.name|replace("'","\\'")|replace('"','&quot;') }}')">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Upload Queue -->
+  <div id="upload-queue" style="margin-top:1rem"></div>
+</main>
+
+<!-- Context Menu -->
+<div class="context-menu" id="ctx-menu">
+  <div class="ctx-item" id="ctx-preview" onclick="ctxAction('preview')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    Ko'rish
+  </div>
+  <div class="ctx-item" id="ctx-edit" onclick="ctxAction('edit')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Tahrirlash
+  </div>
+  <div class="ctx-item" id="ctx-download" onclick="ctxAction('download')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+    Yuklab olish
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('rename')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+    Nomini o'zgartirish
+  </div>
+  <div class="ctx-item" onclick="ctxAction('private')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Yopiq/Ochiq
+  </div>
+  <div class="ctx-item" onclick="ctxAction('share')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    Havola yaratish
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    O'chirish
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal" style="min-width:500px">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Fayl yuklash
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('upload-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="upload-input" multiple>
+      <div class="upload-icon-wrap">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--accent2)" stroke-width="1.5" stroke-linecap="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+      </div>
+      <p style="font-weight:600;color:var(--text)">Fayl tanlang yoki bu yerga tashlang</p>
+      <p style="font-size:0.78rem;color:var(--text3);margin-top:0.4rem">Ctrl+V bilan ham clipboard dan yuklash mumkin</p>
+      <p style="font-size:0.75rem;color:var(--text3);margin-top:0.2rem">Fayllar eng kichikdan boshlab navbat bilan yuklanadi</p>
+    </div>
+    <div id="selected-files-list" style="margin-top:0.875rem"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('upload-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="doUpload()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Yuklash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Folder Select Modal -->
+<div class="modal-overlay" id="folder-select-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="fsel-title">Qaysi papkaga yuklash?</span>
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('folder-select-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Papkani tanlang</label>
+      <div class="folder-chips" id="fsel-chips"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fayllar ro'yxati</label>
+      <div id="fsel-filelist" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm)"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('folder-select-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="confirmFolderSelect()">Yuklash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Folder Modal -->
+<div class="modal-overlay" id="create-folder-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Yangi papka
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('create-folder-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Papka nomi</label>
+      <input type="text" id="new-folder-name" placeholder="Mening papkam" autofocus>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('create-folder-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="createFolder()">Yaratish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create File Modal -->
+<div class="modal-overlay" id="create-file-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+        Yangi fayl
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('create-file-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fayl nomi</label>
+      <input type="text" id="new-file-name" placeholder="eslatmalar.txt">
+      <p class="form-hint">Kengaytma ko'rsatilmasa .txt qo'shiladi</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('create-file-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="createFile()">Yaratish va ochish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editor Modal -->
+<div class="modal-overlay" id="editor-modal" style="align-items:flex-start;padding-top:2rem">
+  <div class="modal" style="min-width:min(720px,95vw);width:720px">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span id="editor-title">Tahrirlash</span>
+      </span>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-primary btn-sm" id="editor-save-btn" onclick="saveEditor()" style="gap:0.4rem">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Saqlash (Ctrl+S)
+        </button>
+        <button class="btn btn-ghost btn-icon" onclick="closeModal('editor-modal')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <input type="hidden" id="editor-file-id">
+    <div class="editor-wrap">
+      <textarea id="editor" spellcheck="false" placeholder="Yozishni boshlang..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal" style="min-width:min(650px,95vw);width:650px">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="preview-title">Ko'rish</span>
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('preview-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="preview-wrap" id="preview-container" style="border-radius:var(--radius-sm);overflow:hidden;min-height:200px;background:var(--bg3);display:flex;align-items:center;justify-content:center"></div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Ulashish havolasi
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('share-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="color:var(--text2);font-size:0.8125rem;margin-bottom:1rem">Bu havola orqali har kim faylni yuklab olishi mumkin.</p>
+    <div class="share-box">
+      <input type="text" id="share-url" readonly style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">
+      <button class="btn btn-primary btn-sm" onclick="copyShareUrl()" style="flex-shrink:0;gap:0.4rem">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Nusxalash
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('share-modal')">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const currentPath = {{ current_path|tojson }};
+window._isAdmin = {{ is_admin|tojson }};
+
+function handleFileClick(id, isFolder, path, mime, name) {
+  if (isFolder === true) {
+    location.href = `/files?path=${encodeURIComponent(path)}`;
+  } else {
+    openPreview(id, mime, name);
+  }
+}
+
+// Context menu actions
+function ctxAction(action) {
+  hideCtx();
+  if (!ctxTarget) return;
+  const t = ctxTarget;
+  if (action === 'preview' && !t.isFolder) openPreview(t.fileId, '', t.fileName);
+  else if (action === 'edit' && t.canEdit) openEditor(t.fileId, t.fileName);
+  else if (action === 'download' && !t.isFolder) {
+    const a = document.createElement('a');
+    a.href = `/api/file/${t.fileId}/download`;
+    a.download = t.fileName;
+    a.click();
+  }
+  else if (action === 'rename') renameFile(t.fileId, t.fileName);
+  else if (action === 'private') togglePrivate(t.fileId);
+  else if (action === 'share') shareFile(t.fileId);
+  else if (action === 'delete') deleteFile(t.fileId, t.fileName);
+}
+
+// Upload
+let selectedFiles = [];
+
+function showSelectedFiles() {
+  const list = document.getElementById('selected-files-list');
+  if (!selectedFiles.length) { list.innerHTML = ''; return; }
+  const sorted = [...selectedFiles].sort((a,b) => a.size - b.size);
+  list.innerHTML = `<div class="queue-panel">
+    <div class="queue-header">Yuklash tartibi — eng kichikdan boshlaydi</div>
+    ${sorted.map(f => `<div class="queue-item">
+      <span class="queue-item-name">${escHtml(f.name)}</span>
+      <span class="queue-item-size">${formatSize(f.size)}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+async function doUpload() {
+  if (!selectedFiles.length) { notify("Fayl tanlang", 'warn'); return; }
+  closeModal('upload-modal');
+  await uploadFiles(selectedFiles, currentPath);
+  selectedFiles = [];
+  document.getElementById('selected-files-list').innerHTML = '';
+  document.getElementById('upload-input').value = '';
+}
+
+// Create folder
+async function createFolder() {
+  const name = document.getElementById('new-folder-name').value.trim();
+  if (!name) { notify("Papka nomini kiriting", 'warn'); return; }
+  const form = new FormData();
+  form.append('name', name);
+  form.append('path', currentPath);
+  const res = await fetch('/api/create-folder', { method: 'POST', body: form });
+  if (res.ok) {
+    closeModal('create-folder-modal');
+    document.getElementById('new-folder-name').value = '';
+    refreshFileList();
+    notify('Papka yaratildi', 'success');
+  } else {
+    const t = await res.text();
+    notify('Xato: ' + t, 'error');
+  }
+}
+
+// Create file
+async function createFile() {
+  let name = document.getElementById('new-file-name').value.trim();
+  if (!name) { notify("Fayl nomini kiriting", 'warn'); return; }
+  const form = new FormData();
+  form.append('name', name);
+  form.append('path', currentPath);
+  const res = await fetch('/api/create-file', { method: 'POST', body: form });
+  if (res.ok) {
+    const data = await res.json();
+    closeModal('create-file-modal');
+    document.getElementById('new-file-name').value = '';
+    refreshFileList();
+    setTimeout(() => openEditor(data.file_id, data.name), 400);
+    notify('Fayl yaratildi', 'success');
+  } else {
+    notify('Xato yuz berdi', 'error');
+  }
+}
+
+// Init on load
+document.addEventListener('DOMContentLoaded', () => {
+  initSidebar();
+  initView();
+  initSearch();
+  initWS();
+  refreshDisk();
+  setInterval(refreshDisk, 30000);
+  initDragDrop(document.getElementById('upload-zone'), currentPath);
+
+  // Upload input change
+  const uploadInput = document.getElementById('upload-input');
+  if (uploadInput) {
+    uploadInput.addEventListener('change', function() {
+      selectedFiles = Array.from(this.files);
+      showSelectedFiles();
+    });
+  }
+
+  // Enter key in modals
+  document.getElementById('new-folder-name').addEventListener('keydown', e => { if(e.key==='Enter') createFolder(); });
+  document.getElementById('new-file-name').addEventListener('keydown', e => { if(e.key==='Enter') createFile(); });
+});
+</script>
+{% endblock %}

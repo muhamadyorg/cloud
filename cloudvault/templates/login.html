@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Kirish — CloudVault{% endblock %}
+{% block body %}
+<div class="login-page">
+  <div class="login-box">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:1.75rem">
+        <div class="login-logo">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+          </svg>
+        </div>
+        <h1 style="font-size:1.5rem;font-weight:800;color:var(--text);letter-spacing:-0.03em;margin-bottom:0.3rem">CloudVault</h1>
+        <p style="color:var(--text3);font-size:0.8125rem">Shaxsiy bulut fayl xotirasi</p>
+      </div>
+
+      {% if error %}
+      <div class="error-banner">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="/login" id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label">Foydalanuvchi nomi</label>
+          <input type="text" name="username" placeholder="username" required autofocus autocomplete="username">
+        </div>
+        <div class="form-group" style="margin-bottom:1.5rem">
+          <label class="form-label">Parol</label>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <input type="hidden" name="fingerprint" id="fp-input">
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.7rem;font-size:0.875rem" id="login-btn">
+          Kirish
+        </button>
+      </form>
+    </div>
+    <p style="text-align:center;color:var(--text3);font-size:0.72rem;margin-top:1.25rem">
+      CloudVault &copy; 2026 &mdash; Har doim qorongu rejim
+    </p>
+  </div>
+</div>
+<script>
+async function getFingerprint() {
+  const ua = navigator.userAgent;
+  const lang = navigator.language;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const screen = `${window.screen.width}x${window.screen.height}`;
+  const raw = ua + lang + tz + screen;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  } catch { return raw; }
+}
+getFingerprint().then(fp => { document.getElementById('fp-input').value = fp; });
+
+document.getElementById('login-form').addEventListener('submit', function() {
+  const btn = document.getElementById('login-btn');
+  btn.innerHTML = `<span class="spinner"></span> Kirish...`;
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+{% block title %}Admin Paneli — CloudVault{% endblock %}
+{% block body %}
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="sidebar-toggle" class="btn btn-ghost btn-icon" title="Panelni yig'ish/ochish" style="color:var(--text3)">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a href="/files" class="topbar-brand">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+      </div>
+      CloudVault
+    </a>
+  </div>
+  <div class="topbar-right">
+    <div class="realtime-badge"><span class="realtime-dot"></span><span>Jonli</span></div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-user">
+      <div class="user-avatar">{{ user.username[0].upper() }}</div>
+      <span>{{ user.username }}</span>
+      <span class="badge badge-admin">Admin</span>
+    </div>
+    <a href="/files" class="btn btn-ghost btn-sm" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      Fayllar
+    </a>
+    <a href="/logout" class="btn btn-ghost btn-sm" style="gap:0.4rem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Chiqish
+    </a>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section-title">Navigatsiya</div>
+  <a href="/files" class="sidebar-item">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    <span class="item-text">Fayllar</span>
+  </a>
+  <div class="sidebar-section-title">Boshqaruv</div>
+  <a href="/admin" class="sidebar-item active">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span class="item-text">Admin paneli</span>
+  </a>
+  <div class="sidebar-footer">
+    <a href="/logout" class="sidebar-item" style="color:var(--danger);margin:0">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="item-text">Chiqish</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content" id="main-content">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+    <div>
+      <h1 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em">Admin paneli</h1>
+      <p style="font-size:0.8rem;color:var(--text3);margin-top:0.2rem">Foydalanuvchi va seanslarni boshqarish</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-cards">
+    <div class="stat-card purple">
+      <div class="stat-label">Jami foydalanuvchilar</div>
+      <div class="stat-value">{{ users|length }}</div>
+      <div class="stat-sub">Tizimda ro'yxatdan o'tgan</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Faol seanslar</div>
+      <div class="stat-value" id="session-count">{{ sessions|length }}</div>
+      <div class="stat-sub">Hozir tizimda</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-users" onclick="showTab('users')">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Foydalanuvchilar
+    </button>
+    <button class="tab-btn" id="tab-sessions" onclick="showTab('sessions')">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Faol seanslar
+    </button>
+  </div>
+
+  <!-- Users Tab -->
+  <div id="tab-users-content">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <p style="font-size:0.8125rem;color:var(--text3)">Barcha foydalanuvchilar va ularning kirish huquqlari</p>
+      <button class="btn btn-primary btn-sm" onclick="openModal('create-user-modal')" style="gap:0.4rem">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Foydalanuvchi qo'shish
+      </button>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      <table class="cv-table">
+        <thead>
+          <tr>
+            <th>Foydalanuvchi</th>
+            <th>Rol</th>
+            <th>Holat</th>
+            <th>Kirish vaqti</th>
+            <th>Seans davomiyligi</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          {% for u in users %}
+          <tr id="user-row-{{ u.id }}">
+            <td>
+              <div style="display:flex;align-items:center;gap:0.625rem">
+                <div class="user-avatar" style="width:28px;height:28px;font-size:0.7rem">{{ u.username[0].upper() }}</div>
+                <span style="font-weight:600">{{ u.username }}</span>
+              </div>
+            </td>
+            <td>
+              {% if u.role == 'admin' %}<span class="badge badge-admin">Admin</span>
+              {% else %}<span class="badge badge-user">Foydalanuvchi</span>{% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}<span class="badge badge-active">Faol</span>
+              {% else %}<span class="badge badge-inactive">Bloklangan</span>{% endif %}
+            </td>
+            <td style="font-size:0.8rem;color:var(--text2)">
+              {% if u.access_start and u.access_end %}
+                <span style="font-family:'JetBrains Mono',monospace">{{ u.access_start[:5] }} — {{ u.access_end[:5] }}</span>
+              {% else %}
+                <span style="color:var(--text3)">Istalgan vaqt</span>
+              {% endif %}
+            </td>
+            <td style="font-size:0.8rem;color:var(--text2)">
+              {% if u.session_duration_minutes %}
+                <span style="font-family:'JetBrains Mono',monospace;color:var(--warning)">{{ u.session_duration_minutes }} daqiqa</span>
+              {% else %}
+                <span style="color:var(--text3)">Cheksiz</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:0.4rem">
+                <button class="btn btn-ghost btn-sm" style="gap:0.35rem"
+                  onclick="editUser({{ u.id }}, '{{ u.username }}', '{{ u.role }}', {{ u.is_active|tojson }}, '{{ u.access_start }}', '{{ u.access_end }}', {{ u.session_duration_minutes or 0 }})">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Tahrirlash
+                </button>
+                {% if u.role != 'admin' %}
+                <button class="btn btn-danger btn-sm" style="gap:0.35rem" onclick="deleteUser({{ u.id }})">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  O'chirish
+                </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sessions Tab -->
+  <div id="tab-sessions-content" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+      <p style="color:var(--text2);font-size:0.8125rem">Barcha faol seanslar. Kick tugmasi bilan seansni darhol tugatish mumkin.</p>
+      <div class="realtime-badge"><span class="realtime-dot"></span><span>Avtomatik yangilanadi</span></div>
+    </div>
+    <div class="sessions-grid" id="sessions-container">
+      {% for s in sessions %}
+      <div class="session-card" id="session-{{ s.id }}">
+        <div class="session-pulse"></div>
+        <div class="session-body">
+          <div class="session-name">
+            {{ s.username }}
+            <span class="badge {% if s.role == 'admin' %}badge-admin{% else %}badge-user{% endif %}">{{ s.role }}</span>
+          </div>
+          <div class="session-detail">IP: {{ s.ip_address or 'noma\'lum' }}</div>
+          <div class="session-detail" style="max-width:400px;overflow:hidden;text-overflow:ellipsis">{{ (s.user_agent or '')[:80] }}</div>
+          <div class="session-detail">Oxirgi faollik: {{ s.last_active }}</div>
+          {% if s.fingerprint %}
+          <div class="session-fp">{{ s.fingerprint[:40] }}...</div>
+          {% endif %}
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="kickSession('{{ s.id }}')" style="flex-shrink:0;gap:0.35rem">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Chiqarish
+        </button>
+      </div>
+      {% endfor %}
+      {% if not sessions %}
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>Faol seanslar yo'q</h3>
+        <p>Hozir tizimda hech kim yo'q</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</main>
+
+<!-- Create User Modal -->
+<div class="modal-overlay" id="create-user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Yangi foydalanuvchi
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('create-user-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Foydalanuvchi nomi</label>
+      <input type="text" id="cu-username" placeholder="username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Parol</label>
+      <input type="password" id="cu-password" placeholder="kuchli parol" autocomplete="new-password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Rol</label>
+      <select id="cu-role">
+        <option value="user">Foydalanuvchi</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Kirish cheklovi turi</label>
+      <div class="radio-group">
+        <label class="radio-option selected" id="radio-anytime" onclick="setAccessMode('anytime')">
+          <input type="radio" name="access_mode" value="anytime" checked>
+          <div>
+            <div class="radio-label">Istalgan vaqt</div>
+            <div class="radio-desc">Kun davomida istalgan vaqtda kirishi mumkin</div>
+          </div>
+        </label>
+        <label class="radio-option" id="radio-timerange" onclick="setAccessMode('timerange')">
+          <input type="radio" name="access_mode" value="timerange">
+          <div>
+            <div class="radio-label">Vaqt oralig'i</div>
+            <div class="radio-desc">Masalan, 09:00 dan 17:00 gacha kirishi mumkin</div>
+          </div>
+        </label>
+        <label class="radio-option" id="radio-duration" onclick="setAccessMode('duration')">
+          <input type="radio" name="access_mode" value="duration">
+          <div>
+            <div class="radio-label">Seans davomiyligi</div>
+            <div class="radio-desc">Kirganidan N daqiqa o'tgach avtomatik chiqariladi</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div id="timerange-fields" style="display:none" class="form-row">
+      <div class="form-group">
+        <label class="form-label">Kirish boshlanishi</label>
+        <input type="time" id="cu-start">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kirish tugashi</label>
+        <input type="time" id="cu-end">
+      </div>
+    </div>
+
+    <div id="duration-fields" style="display:none" class="form-group">
+      <label class="form-label">Davomiylik (daqiqa)</label>
+      <input type="number" id="cu-duration" placeholder="60" min="1" max="10080">
+      <p class="form-hint">Foydalanuvchi tizimga kirganidan keyin bu daqiqa o'tgach avtomatik chiqariladi</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('create-user-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" id="cu-btn" onclick="createUser()" style="gap:0.4rem">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Yaratish
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-overlay" id="edit-user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Tahrirlash: <span id="eu-name" style="color:var(--accent2)"></span>
+      </span>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('edit-user-modal')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="eu-id">
+    <div class="form-group">
+      <label class="form-label">Yangi parol (bo'sh qoldirsa o'zgarmaydi)</label>
+      <input type="password" id="eu-password" placeholder="yangi parol (ixtiyoriy)" autocomplete="new-password">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Rol</label>
+        <select id="eu-role">
+          <option value="user">Foydalanuvchi</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Holat</label>
+        <select id="eu-active">
+          <option value="true">Faol</option>
+          <option value="false">Bloklangan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Kirish cheklovi turi</label>
+      <div class="radio-group">
+        <label class="radio-option" id="eu-radio-anytime" onclick="setEditAccessMode('anytime')">
+          <input type="radio" name="eu_access_mode" value="anytime">
+          <div><div class="radio-label">Istalgan vaqt</div></div>
+        </label>
+        <label class="radio-option" id="eu-radio-timerange" onclick="setEditAccessMode('timerange')">
+          <input type="radio" name="eu_access_mode" value="timerange">
+          <div><div class="radio-label">Vaqt oralig'i</div></div>
+        </label>
+        <label class="radio-option" id="eu-radio-duration" onclick="setEditAccessMode('duration')">
+          <input type="radio" name="eu_access_mode" value="duration">
+          <div><div class="radio-label">Seans davomiyligi</div></div>
+        </label>
+      </div>
+    </div>
+
+    <div id="eu-timerange-fields" style="display:none" class="form-row">
+      <div class="form-group">
+        <label class="form-label">Boshlanish</label>
+        <input type="time" id="eu-start">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tugash</label>
+        <input type="time" id="eu-end">
+      </div>
+    </div>
+    <div id="eu-duration-fields" style="display:none" class="form-group">
+      <label class="form-label">Davomiylik (daqiqa)</label>
+      <input type="number" id="eu-duration" placeholder="60" min="1" max="10080">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('edit-user-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="saveUser()" style="gap:0.4rem">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Saqlash
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tab) {
+  ['users', 'sessions'].forEach(t => {
+    document.getElementById(`tab-${t}-content`).style.display = t === tab ? '' : 'none';
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+  if (tab === 'sessions') refreshSessions();
+}
+
+// Access mode
+let currentAccessMode = 'anytime';
+function setAccessMode(mode) {
+  currentAccessMode = mode;
+  ['anytime','timerange','duration'].forEach(m => {
+    document.getElementById(`radio-${m}`).classList.toggle('selected', m === mode);
+    document.querySelector(`#radio-${m} input`).checked = m === mode;
+  });
+  document.getElementById('timerange-fields').style.display = mode === 'timerange' ? 'grid' : 'none';
+  document.getElementById('duration-fields').style.display = mode === 'duration' ? '' : 'none';
+}
+
+let editAccessMode = 'anytime';
+function setEditAccessMode(mode) {
+  editAccessMode = mode;
+  ['anytime','timerange','duration'].forEach(m => {
+    document.getElementById(`eu-radio-${m}`).classList.toggle('selected', m === mode);
+    document.querySelector(`#eu-radio-${m} input`).checked = m === mode;
+  });
+  document.getElementById('eu-timerange-fields').style.display = mode === 'timerange' ? 'grid' : 'none';
+  document.getElementById('eu-duration-fields').style.display = mode === 'duration' ? '' : 'none';
+}
+
+// Create user
+async function createUser() {
+  const username = document.getElementById('cu-username').value.trim();
+  const password = document.getElementById('cu-password').value;
+  if (!username || !password) { notify('Foydalanuvchi nomi va parol kiritish shart', 'warn'); return; }
+
+  const btn = document.getElementById('cu-btn');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+
+  const form = new FormData();
+  form.append('username', username);
+  form.append('password', password);
+  form.append('role', document.getElementById('cu-role').value);
+  if (currentAccessMode === 'timerange') {
+    form.append('access_start', document.getElementById('cu-start').value);
+    form.append('access_end', document.getElementById('cu-end').value);
+  }
+  if (currentAccessMode === 'duration') {
+    form.append('session_duration_minutes', document.getElementById('cu-duration').value || '');
+  }
+
+  try {
+    const res = await fetch('/api/admin/users', { method: 'POST', body: form });
+    if (res.ok) {
+      closeModal('create-user-modal');
+      notify('Foydalanuvchi yaratildi!', 'success');
+      document.getElementById('cu-username').value = '';
+      document.getElementById('cu-password').value = '';
+      setAccessMode('anytime');
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      notify('Xato: ' + (err.detail || 'Yaratishda muammo'), 'error');
+    }
+  } catch(e) {
+    notify('Xato: ' + e.message, 'error');
+  }
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Yaratish';
+  btn.disabled = false;
+}
+
+function editUser(id, name, role, active, start, end, duration) {
+  document.getElementById('eu-id').value = id;
+  document.getElementById('eu-name').textContent = name;
+  document.getElementById('eu-role').value = role;
+  document.getElementById('eu-active').value = String(active);
+  document.getElementById('eu-password').value = '';
+  document.getElementById('eu-duration').value = duration || '';
+  document.getElementById('eu-start').value = start ? start.substring(0,5) : '';
+  document.getElementById('eu-end').value = end ? end.substring(0,5) : '';
+
+  if (duration > 0) setEditAccessMode('duration');
+  else if (start && end) setEditAccessMode('timerange');
+  else setEditAccessMode('anytime');
+
+  openModal('edit-user-modal');
+}
+
+async function saveUser() {
+  const id = document.getElementById('eu-id').value;
+  const body = {
+    role: document.getElementById('eu-role').value,
+    is_active: document.getElementById('eu-active').value === 'true',
+    access_start: null,
+    access_end: null,
+    session_duration_minutes: null,
+  };
+  if (editAccessMode === 'timerange') {
+    body.access_start = document.getElementById('eu-start').value || null;
+    body.access_end = document.getElementById('eu-end').value || null;
+  }
+  if (editAccessMode === 'duration') {
+    body.session_duration_minutes = parseInt(document.getElementById('eu-duration').value) || null;
+  }
+  const pw = document.getElementById('eu-password').value;
+  if (pw) body.password = pw;
+
+  const res = await fetch(`/api/admin/users/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res.ok) {
+    closeModal('edit-user-modal');
+    notify('Saqlandi!', 'success');
+    setTimeout(() => location.reload(), 800);
+  } else {
+    notify('Saqlashda xato', 'error');
+  }
+}
+
+async function deleteUser(id) {
+  if (!confirm("Bu foydalanuvchi va uning barcha fayllari o'chirilsinmi?")) return;
+  const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+  if (res.ok) {
+    notify("O'chirildi", 'success');
+    setTimeout(() => location.reload(), 800);
+  } else {
+    notify("O'chirishda xato", 'error');
+  }
+}
+
+// Session rendering
+window.renderSessions = function(sessions) {
+  const container = document.getElementById('sessions-container');
+  document.getElementById('session-count').textContent = sessions.length;
+  if (!sessions?.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><h3>Faol seanslar yo'q</h3></div>`;
+    return;
+  }
+  container.innerHTML = sessions.map(s => `
+    <div class="session-card" id="session-${escHtml(s.id)}">
+      <div class="session-pulse"></div>
+      <div class="session-body">
+        <div class="session-name">
+          ${escHtml(s.username)}
+          <span class="badge ${s.role === 'admin' ? 'badge-admin' : 'badge-user'}">${escHtml(s.role)}</span>
+        </div>
+        <div class="session-detail">IP: ${escHtml(s.ip_address || "noma'lum")}</div>
+        <div class="session-detail">${escHtml((s.user_agent || '').substring(0,80))}</div>
+        <div class="session-detail">Oxirgi faollik: ${new Date(s.last_active).toLocaleString('uz-UZ')}</div>
+        ${s.fingerprint ? `<div class="session-fp">${escHtml(s.fingerprint.substring(0,40))}...</div>` : ''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="kickSession('${escHtml(s.id)}')" style="flex-shrink:0;gap:0.35rem">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        Chiqarish
+      </button>
+    </div>
+  `).join('');
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSidebar();
+  initWS();
+  startSessionRefresh();
+});
+</script>
+{% endblock %}
